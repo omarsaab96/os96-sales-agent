@@ -1,0 +1,19 @@
+import Prospect from "@/models/Prospect";
+import { researchWebsite } from "@/services/website-research";
+import { scoreProspect } from "@/services/scoring";
+import { runAiResearch } from "@/services/ai-research";
+import { recordEvent } from "@/services/events";
+export async function researchAndScore(prospectId, options = {}) {
+  const prospect = await Prospect.findById(prospectId).populate("campaignId"); if (!prospect) throw new Error("Prospect not found");
+  prospect.status = "RESEARCHING"; await prospect.save();
+  prospect.websiteResearch = prospect.website ? await researchWebsite(prospect.website, options) : { accessible: false, error: "No website supplied" };
+  const score = scoreProspect(prospect.toObject()); Object.assign(prospect, score); prospect.lastResearchedAt = new Date(); prospect.status = score.totalOpportunityScore >= prospect.campaignId.qualificationThreshold ? "QUALIFIED" : "SCORED";
+  if (prospect.websiteResearch.emails?.[0] && !prospect.email) prospect.email = prospect.websiteResearch.emails[0];
+  prospect.socialLinks = [...new Set([...(prospect.socialLinks || []), ...(prospect.websiteResearch.socialLinks || [])])]; await prospect.save();
+  await recordEvent({ prospectId, campaignId: prospect.campaignId._id, type: "prospect.researched" }); await recordEvent({ prospectId, campaignId: prospect.campaignId._id, type: "prospect.scored", metadata: { total: score.totalOpportunityScore } });
+  if (prospect.status === "QUALIFIED") await recordEvent({ prospectId, campaignId: prospect.campaignId._id, type: "prospect.qualified" }); return prospect;
+}
+export async function enrichWithAi(prospectId, options = {}) {
+  const prospect = await Prospect.findById(prospectId); if (!prospect) throw new Error("Prospect not found"); const analysis = await runAiResearch(prospect.toObject(), options);
+  prospect.aiAnalysis = analysis; prospect.recommendedOffer = analysis.recommendedService; prospect.estimatedDealMin = analysis.estimatedDealMin; prospect.estimatedDealMax = analysis.estimatedDealMax; prospect.salesAngle = analysis.bestPitchAngle; prospect.personalizedObservation = analysis.personalizedOpeningObservation; prospect.researchSummary = analysis.commercialProblems.map((x) => x.problem).join("; "); await prospect.save(); return prospect;
+}

@@ -1,0 +1,3 @@
+import { connectDb } from "@/lib/db"; import Campaign from "@/models/Campaign"; import { asArray } from "@/lib/utils"; import { ok, fail } from "@/lib/http";
+export async function GET() { try { await connectDb(); return ok(await Campaign.find().sort({ createdAt: -1 }).lean()); } catch (e) { return fail(e); } }
+export async function POST(request) { try { await connectDb(); const body = await request.json(); for (const key of ["targetCountries","targetCities","targetIndustries"]) body[key] = asArray(body[key]); return ok(await Campaign.create(body), { status: 201 }); } catch (e) { return fail(e, 400); } }

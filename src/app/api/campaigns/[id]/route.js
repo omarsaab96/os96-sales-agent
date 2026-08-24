@@ -1,0 +1,2 @@
+import { connectDb } from "@/lib/db"; import Campaign from "@/models/Campaign"; import { asArray } from "@/lib/utils"; import { ok, fail } from "@/lib/http";
+export async function PATCH(request, { params }) { try { await connectDb(); const { id } = await params; const body = await request.json(); for (const key of ["targetCountries","targetCities","targetIndustries"]) if (key in body) body[key] = asArray(body[key]); return ok(await Campaign.findByIdAndUpdate(id, body, { new: true, runValidators: true })); } catch (e) { return fail(e, 400); } }

@@ -1,0 +1,2 @@
+import { notFound } from "next/navigation"; import Campaign from "@/models/Campaign"; import { connectDb } from "@/lib/db"; import CampaignForm from "@/components/CampaignForm";
+export const dynamic="force-dynamic"; export default async function EditCampaign({params}){await connectDb();const{id}=await params,c=await Campaign.findById(id).lean();if(!c)notFound();return <><h1>Edit campaign</h1><CampaignForm campaign={JSON.parse(JSON.stringify(c))}/></>}

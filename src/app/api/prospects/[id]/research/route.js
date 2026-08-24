@@ -1,0 +1,2 @@
+import { connectDb } from "@/lib/db"; import Job from "@/models/Job"; import { runJob } from "@/services/jobs"; import { ok, fail } from "@/lib/http";
+export async function POST(_request, { params }) { try { await connectDb(); const { id } = await params; const job = await Job.create({ type: "websiteResearch", payload: { prospectId: id } }); await runJob(job._id); return job.status === "failed" ? fail(new Error(job.error), 400) : ok(job); } catch (e) { return fail(e, 400); } }

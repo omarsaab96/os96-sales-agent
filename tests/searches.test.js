@@ -1,0 +1,2 @@
+import test from "node:test";import assert from"node:assert/strict";import{generateCampaignSearches}from"../src/services/searches.js";
+test("campaign searches form a finite unique industry-city product",()=>{const result=generateCampaignSearches({targetCities:["Dubai","Abu Dhabi"],targetIndustries:["construction","construction"]});assert.deepEqual(result,["construction dubai","construction abu dhabi"])});

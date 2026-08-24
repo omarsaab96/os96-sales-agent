@@ -1,0 +1,42 @@
+# OS96 Sales Agent Tasks
+
+## Milestone 1: Foundation
+
+- [x] Scaffold Next.js App Router application and styling
+- [x] Configure environment example and database connection
+- [x] Add domain constants, validation, and Mongoose models
+- [x] Seed the UAE Website Redesign campaign
+- [x] Add unit-test tooling and foundational business-logic tests
+
+## Milestone 2: Discovery and research
+
+- [x] Generate bounded campaign searches
+- [x] Implement provider interface and Google Places provider
+- [x] Normalize and deduplicate prospects
+- [x] Implement deterministic website research with safe timeouts
+- [x] Persist raw research evidence and extracted contacts
+
+## Milestone 3: Scoring and AI
+
+- [x] Implement deterministic 30/40/30 scoring with reasons
+- [x] Implement threshold-based qualification
+- [x] Validate structured AI research output
+- [x] Implement OpenAI research service with evidence-only prompt
+
+## Milestone 4: Outreach and workflow
+
+- [x] Generate and store email, DM, and WhatsApp drafts
+- [x] Support approve, edit, regenerate, and reject
+- [x] Validate prospect lifecycle transitions
+- [x] Schedule and manage day 3/7/14 follow-ups
+- [x] Store and display activity events
+- [x] Add MongoDB job runner and retries
+
+## Milestone 5: Product UI and handoff
+
+- [x] Build dashboard and ranked opportunity cards
+- [x] Build campaign create/edit/pause and run controls
+- [x] Build filterable prospect list and detailed evidence view
+- [x] Build follow-up, job, and settings pages
+- [x] Complete README and verify first-campaign workflow
+- [ ] Run full tests, lint, and production build
