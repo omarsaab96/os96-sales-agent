@@ -39,4 +39,4 @@
 - [x] Build filterable prospect list and detailed evidence view
 - [x] Build follow-up, job, and settings pages
 - [x] Complete README and verify first-campaign workflow
-- [ ] Run full tests, lint, and production build
+- [x] Run full tests, lint, and production build
