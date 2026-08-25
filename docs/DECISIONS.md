@@ -36,6 +36,10 @@ Playwright records reproducible DOM/layout signals and bounded screenshots, but 
 
 Deterministic research and scoring are persisted even when the visual provider fails, but the overall research job is marked failed. Sanitized stage diagnostics are stored on both the prospect and job, logged server-side, and displayed in the prospect UI. Missing credentials, screenshots, quota, invalid output, and schema failures must never appear as a successful or silently skipped analysis.
 
+## D010: Website quality and redesign sellability are separate decisions
+
+Visual quality scores describe the site honestly. A deterministic commercial gate separately decides whether the evidence is strong enough to justify cold-selling a USD 1,500–3,500 redesign. Strong sites with only minor issues are classified as optimization-only or do-not-pitch, and cannot automatically enter QUALIFIED even when non-website signals lift their total score above the campaign threshold.
+
 ## Deferred
 
 Authentication, multi-tenancy, billing, automated sending, authenticated scraping, headless visual audits, Redis queues, and third-party contact enrichment are outside V1.

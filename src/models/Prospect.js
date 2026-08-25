@@ -11,7 +11,7 @@ const schema = new mongoose.Schema({
   businessQualityScore: { type: Number, default: 0 }, websiteOpportunityScore: { type: Number, default: 0 },
   buyingSignalScore: { type: Number, default: 0 }, totalOpportunityScore: { type: Number, default: 0, index: true },
   scoreReasons: { businessQuality: [reason], websiteOpportunity: [reason], buyingSignals: [reason] },
-  qualificationBand: String, recommendedOffer: String, estimatedDealMin: Number, estimatedDealMax: Number,
+  qualificationBand: String, websiteSalesClassification: String, recommendedOffer: String, estimatedDealMin: Number, estimatedDealMax: Number,
   researchSummary: String, salesAngle: String, personalizedObservation: String,
   detectedIssues: [String], positiveSignals: [String], negativeSignals: [String],
   decisionMakers: [contact], contactChannels: [contact],
