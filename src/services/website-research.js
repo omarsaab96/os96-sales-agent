@@ -1,7 +1,8 @@
 import * as cheerio from "cheerio";
+import { renderWebsite } from "./website-renderer.js";
 
 const CTA = /contact|book|quote|consult|enquire|inquire|get started|call|schedule|visit/i;
-export async function researchWebsite(url, { fetchImpl = fetch, checkLinks = true } = {}) {
+export async function researchWebsite(url, { fetchImpl = fetch, checkLinks = true, render = true, renderer = renderWebsite, storageKey, browserFactory } = {}) {
   const result = { requestedUrl: url, accessible: false, socialLinks: [], emails: [], phones: [], brokenLinks: [], technologyHints: [] };
   if (!/^https?:\/\//i.test(url || "")) url = `https://${url}`;
   try {
@@ -19,6 +20,7 @@ export async function researchWebsite(url, { fetchImpl = fetch, checkLinks = tru
     const base = new URL(result.finalUrl); result.internalLinks = [...new Set(links.map((href) => { try { return new URL(href, base).href; } catch { return null; } }).filter((href) => href && new URL(href).hostname === base.hostname))].slice(0,100); result.wordCount = bodyText ? bodyText.split(/\s+/).length : 0;
     if (/wp-content|wp-json/i.test(html)) result.technologyHints.push("WordPress"); if (/shopify/i.test(html)) result.technologyHints.push("Shopify"); if (/wixstatic|wix\.com/i.test(html)) result.technologyHints.push("Wix");
     if (checkLinks) for (const link of result.internalLinks.slice(0,5)) { try { const check = await fetchImpl(link, { method: "HEAD", redirect: "follow", signal: AbortSignal.timeout(4000) }); if (check.status >= 400) result.brokenLinks.push({ url: link, status: check.status }); } catch { result.brokenLinks.push({ url: link, status: "unreachable" }); } }
+    if (render) result.renderedResearch = await renderer(result.finalUrl, { storageKey, browserFactory });
     return result;
   } catch (error) { result.error = error.name === "TimeoutError" ? "Request timed out" : error.message; return result; }
 }

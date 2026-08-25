@@ -28,6 +28,10 @@ The application uses `node --test` for business logic. This avoids a heavy testi
 
 Draft approval changes workflow state but does not send anything. Marking a prospect contacted is a deliberate manual action and is the only trigger for suggested follow-up tasks.
 
+## D008: Separate rendered evidence from visual judgment
+
+Playwright records reproducible DOM/layout signals and bounded screenshots, but does not claim to judge aesthetics. A separate vision analysis uses both desktop and mobile evidence, returns a strict validated schema, and can explicitly reject website redesign as the wrong offer. Accessible-site deterministic points are capped so visual claims cannot be implied from technical completeness alone.
+
 ## Deferred
 
 Authentication, multi-tenancy, billing, automated sending, authenticated scraping, headless visual audits, Redis queues, and third-party contact enrichment are outside V1.

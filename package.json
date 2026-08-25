@@ -13,7 +13,8 @@
     "start": "node_modules/node/bin/node node_modules/next/dist/bin/next start",
     "lint": "node_modules/node/bin/node node_modules/eslint/bin/eslint.js .",
     "test": "node_modules/node/bin/node --test",
-    "seed": "node --env-file=.env.local scripts/seed.js"
+    "seed": "node_modules/node/bin/node --env-file=.env.local scripts/seed.js",
+    "playwright:install": "PLAYWRIGHT_BROWSERS_PATH=.playwright-browsers node_modules/node/bin/node node_modules/playwright/cli.js install chromium"
   },
   "repository": {
     "type": "git",
@@ -37,6 +38,7 @@
     "mongoose": "^9.9.3",
     "next": "^16.3.2",
     "openai": "^7.5.0",
+    "playwright": "^1.62.1",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",
     "zod": "^4.4.3"

@@ -1,7 +1,7 @@
 import mongoose from "mongoose";
 import { STATUSES } from "@/lib/constants";
 const contact = new mongoose.Schema({ name: String, role: String, email: String, phone: String, linkedinUrl: String, source: String, confidence: Number }, { _id: true });
-const reason = new mongoose.Schema({ signal: String, points: Number, evidence: String }, { _id: false });
+const reason = new mongoose.Schema({ signal: String, points: Number, evidence: String, source: String }, { _id: false });
 const schema = new mongoose.Schema({
   name: { type: String, required: true }, website: String, domain: String, phone: String, email: String,
   address: String, city: String, country: String, latitude: Number, longitude: Number, industry: String,
@@ -15,7 +15,7 @@ const schema = new mongoose.Schema({
   researchSummary: String, salesAngle: String, personalizedObservation: String,
   detectedIssues: [String], positiveSignals: [String], negativeSignals: [String],
   decisionMakers: [contact], contactChannels: [contact],
-  websiteResearch: mongoose.Schema.Types.Mixed, aiAnalysis: mongoose.Schema.Types.Mixed,
+  websiteResearch: mongoose.Schema.Types.Mixed, visualAnalysis: mongoose.Schema.Types.Mixed, aiAnalysis: mongoose.Schema.Types.Mixed,
   rawDiscoveryData: mongoose.Schema.Types.Mixed, lastResearchedAt: Date,
 }, { timestamps: true });
 schema.index({ campaignId: 1, googlePlaceId: 1 }, { unique: true, sparse: true });

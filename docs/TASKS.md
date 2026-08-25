@@ -1,5 +1,15 @@
 # OS96 Sales Agent Tasks
 
+## Visual research improvement
+
+- [x] Capture bounded desktop and mobile screenshots with Playwright
+- [x] Collect deterministic rendered UX evidence with failure isolation
+- [x] Add strict vision analysis with an explicit do-not-pitch outcome
+- [x] Refactor Website Opportunity scoring around traceable evidence
+- [x] Show screenshots, analysis, confidence, and point reasons in prospect detail
+- [x] Support re-analysis while preserving lifecycle and activity history
+- [x] Mock browser/vision dependencies in automated tests
+
 ## Milestone 1: Foundation
 
 - [x] Scaffold Next.js App Router application and styling

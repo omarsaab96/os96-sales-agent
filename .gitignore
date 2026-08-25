@@ -1,6 +1,9 @@
 node_modules/
 .npm-cache/
 .next/
+public/research-screenshots/*
+!public/research-screenshots/.gitkeep
+.playwright-browsers/
 .env
 .env.local
 .env.production
