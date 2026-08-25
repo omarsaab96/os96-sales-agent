@@ -235,44 +235,95 @@ export function scoreWebsiteOpportunity(prospect) {
       );
       visualUsed += points;
     }
+    const classificationFloor =
+      visual.salesClassification === "STRONG_REDESIGN_OPPORTUNITY" ? 26 : 17;
+    const evidenceBackedTarget = Math.min(
+      40,
+      Math.max(classificationFloor, Math.round(visual.redesignOpportunityScore)),
+    );
+    const missing = evidenceBackedTarget - total(kept, 40);
+    add(
+      kept,
+      missing > 0,
+      missing,
+      "AI visual commercial assessment",
+      `${visual.recommendationReason} Evidence: ${(visual.evidence || []).slice(0, 3).join("; ")}`,
+      "visual_ai",
+    );
+  }
+  const bandMaximum =
+    visual?.salesClassification === "DO_NOT_PITCH_WEBSITE"
+      ? 8
+      : visual?.salesClassification === "OPTIMIZATION_ONLY"
+        ? 16
+        : 40;
+  while (total(kept, 40) > bandMaximum) {
+    const last = kept.at(-1);
+    const excess = total(kept, 40) - bandMaximum;
+    if (last.points <= excess) kept.pop();
+    else last.points -= excess;
   }
   return kept;
 }
+
+export function classifyLead({ businessFitScore, problemSeverityScore, researchComplete = true }) {
+  if (!researchComplete) return "MANUAL_REVIEW";
+  if (problemSeverityScore <= 8) return "DO_NOT_PITCH";
+  if (problemSeverityScore <= 16) return "OPTIMIZATION_ONLY";
+  if (businessFitScore < 10) return "MANUAL_REVIEW";
+  if (problemSeverityScore <= 25) return "POSSIBLE_OPPORTUNITY";
+  return businessFitScore >= 16 ? "STRONG_OPPORTUNITY" : "POSSIBLE_OPPORTUNITY";
+}
+
+export function calculateLeadPriority({ businessFitScore, problemSeverityScore, salesFeasibilityScore, classification }) {
+  const weighted = Math.round(
+    businessFitScore * 0.8 + problemSeverityScore * 1.4 + salesFeasibilityScore * 0.65,
+  );
+  const caps = {
+    DO_NOT_PITCH: 39,
+    OPTIMIZATION_ONLY: 54,
+    MANUAL_REVIEW: 64,
+    POSSIBLE_OPPORTUNITY: 79,
+    STRONG_OPPORTUNITY: 100,
+  };
+  return clamp(weighted, 0, caps[classification] ?? 64);
+}
+
 export function scoreProspect(prospect) {
-  const businessQuality = [],
-    buyingSignals = [],
-    websiteOpportunity = scoreWebsiteOpportunity(prospect),
+  const businessFit = [],
+    salesFeasibility = [],
+    problemSeverity = scoreWebsiteOpportunity(prospect),
     r = prospect.websiteResearch || {};
   add(
-    businessQuality,
+    businessFit,
     prospect.googleRating >= 4.5,
-    8,
+    7,
     "Strong rating",
     `${prospect.googleRating} stars`,
   );
   add(
-    businessQuality,
+    businessFit,
     prospect.googleReviewCount >= 100,
-    8,
+    7,
     "Substantial reviews",
     `${prospect.googleReviewCount} reviews`,
   );
   add(
-    businessQuality,
+    businessFit,
     prospect.googleReviewCount >= 20 && prospect.googleReviewCount < 100,
     4,
     "Established reviews",
     `${prospect.googleReviewCount} reviews`,
   );
   add(
-    businessQuality,
+    businessFit,
     Boolean(prospect.name && (prospect.phone || prospect.website)),
-    6,
+    5,
     "Clear business presence",
     "Named business with a public contact path",
   );
   add(
-    businessQuality,
+    businessFit,
     [
       "interior design",
       "construction",
@@ -282,65 +333,97 @@ export function scoreProspect(prospect) {
       "professional services",
       "real estate",
     ].includes((prospect.industry || "").toLowerCase()),
-    8,
+    6,
     "Website-valued industry",
     prospect.industry,
   );
   add(
-    buyingSignals,
-    prospect.googleReviewCount >= 50,
-    8,
-    "Customer demand",
-    "Review volume indicates ongoing customer activity",
+    businessFit,
+    Boolean(prospect.website && (r.socialLinks?.length || prospect.socialLinks?.length)),
+    3,
+    "Established digital presence",
+    "A public website and linked social presence were verified",
   );
   add(
-    buyingSignals,
+    businessFit,
     prospect.googleRating >= 4 && prospect.googleReviewCount >= 20,
+    2,
+    "Evidence of active demand",
+    `${prospect.googleReviewCount} public reviews with a ${prospect.googleRating} rating`,
+  );
+  add(
+    salesFeasibility,
+    Boolean(prospect.email || r.emails?.length),
+    8,
+    "Verified email route",
+    prospect.email || r.emails?.[0],
+  );
+  add(
+    salesFeasibility,
+    Boolean(prospect.phone || r.phones?.length),
     6,
-    "Positive reputation",
-    "Strong public rating with meaningful review volume",
+    "Verified phone route",
+    prospect.phone || r.phones?.[0],
   );
   add(
-    buyingSignals,
-    Boolean(prospect.phone && (prospect.email || r.emails?.length)),
+    salesFeasibility,
+    (r.whatsappLinks?.length || 0) > 0,
     5,
-    "Reachable business",
-    "Multiple verified public contact routes",
+    "WhatsApp available",
+    r.whatsappLinks?.[0],
   );
   add(
-    buyingSignals,
+    salesFeasibility,
     (r.socialLinks?.length || prospect.socialLinks?.length) > 0,
     5,
-    "Active digital footprint",
-    "Public social profile linked from available data",
+    "Public social contact route",
+    (r.socialLinks || prospect.socialLinks)?.[0],
   );
   add(
-    buyingSignals,
-    r.hasForm,
-    3,
-    "Lead-oriented site",
-    "Website contains a form",
+    salesFeasibility,
+    (prospect.decisionMakers?.length || 0) > 0,
+    4,
+    "Decision maker identified",
+    `${prospect.decisionMakers?.[0]?.name || "Contact"} · ${prospect.decisionMakers?.[0]?.role || "role unknown"}`,
   );
-  const scores = {
-    businessQualityScore: total(businessQuality, 30),
-    websiteOpportunityScore: total(websiteOpportunity, 40),
-    buyingSignalScore: total(buyingSignals, 30),
-  };
-  scores.totalOpportunityScore =
-    scores.businessQualityScore +
-    scores.websiteOpportunityScore +
-    scores.buyingSignalScore;
+  add(
+    salesFeasibility,
+    Boolean(prospect.visualAnalysis?.strongestPitchAngle && prospect.visualAnalysis?.commercialRedesignJustified),
+    2,
+    "Evidence-backed pitch angle",
+    prospect.visualAnalysis?.strongestPitchAngle,
+  );
+  const businessFitScore = total(businessFit, 30);
+  const problemSeverityScore = total(problemSeverity, 40);
+  const salesFeasibilityScore = total(salesFeasibility, 30);
+  const ambiguousAvailability = ["BOT_BLOCKED", "TIMEOUT", "TEMPORARY_FAILURE", "UNKNOWN"].includes(r.availability?.classification);
+  const finalClassification = classifyLead({
+    businessFitScore,
+    problemSeverityScore,
+    researchComplete: Boolean(prospect.lastResearchedAt || r.accessible !== undefined) && !ambiguousAvailability,
+  });
+  const leadPriority = calculateLeadPriority({ businessFitScore, problemSeverityScore, salesFeasibilityScore, classification: finalClassification });
+  const classificationReasons = [
+    `Problem Severity ${problemSeverityScore}/40 maps to ${problemSeverityScore <= 8 ? "little reason to pitch" : problemSeverityScore <= 16 ? "optimization only" : problemSeverityScore <= 25 ? "meaningful weakness" : "strong or severe redesign need"}.`,
+    `Business Fit is ${businessFitScore}/30 and Sales Feasibility is ${salesFeasibilityScore}/30.`,
+    ambiguousAvailability ? `Availability is ${r.availability?.classification}; ambiguous access evidence requires manual review.` : `Qualification gate produced ${finalClassification}.`,
+  ];
   return {
-    ...scores,
-    websiteSalesClassification: classifyWebsiteSalesOpportunity(
-      prospect,
-      scores.websiteOpportunityScore,
-    ),
-    qualificationBand: qualificationBand(scores.totalOpportunityScore),
-    scoreReasons: { businessQuality, websiteOpportunity, buyingSignals },
-    detectedIssues: websiteOpportunity.map((x) => x.signal),
-    positiveSignals: [...businessQuality, ...buyingSignals].map(
-      (x) => x.signal,
-    ),
+    businessFitScore,
+    problemSeverityScore,
+    salesFeasibilityScore,
+    leadPriority,
+    finalClassification,
+    qualificationReasons: classificationReasons,
+    qualificationScoreReasons: { businessFit, problemSeverity, salesFeasibility },
+    businessQualityScore: businessFitScore,
+    websiteOpportunityScore: problemSeverityScore,
+    buyingSignalScore: salesFeasibilityScore,
+    totalOpportunityScore: leadPriority,
+    websiteSalesClassification: classifyWebsiteSalesOpportunity(prospect, problemSeverityScore),
+    qualificationBand: finalClassification,
+    scoreReasons: { businessQuality: businessFit, websiteOpportunity: problemSeverity, buyingSignals: salesFeasibility },
+    detectedIssues: problemSeverity.map((item) => item.signal),
+    positiveSignals: [...businessFit, ...salesFeasibility].map((item) => item.signal),
   };
 }

@@ -72,6 +72,7 @@ npm run lint      # ESLint
 npm run build     # production build
 npm run start     # production server after build
 npm run seed      # idempotently seed the first campaign
+npm run backfill:qualification # safely calculate new qualification fields for existing researched prospects
 npm run playwright:install # install Chromium inside this repository
 ```
 

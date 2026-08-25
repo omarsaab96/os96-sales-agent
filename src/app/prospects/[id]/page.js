@@ -9,6 +9,8 @@ import OutreachDraft from "@/models/OutreachDraft";
 import ActionButton from "@/components/ActionButton";
 import ContactForm from "@/components/ContactForm";
 import DraftEditor from "@/components/DraftEditor";
+import CalibrationForm from "@/components/CalibrationForm";
+import CalibrationEvaluation from "@/models/CalibrationEvaluation";
 export const dynamic = "force-dynamic";
 function Reasons({ title, score, max, reasons = [] }) {
   return (
@@ -239,7 +241,7 @@ function WebsiteAnalysis({ prospect }) {
       )}
       <div>
         <h3>
-          Website Opportunity reasons · {prospect.websiteOpportunityScore}/40
+          Problem Severity reasons · {prospect.problemSeverityScore ?? prospect.websiteOpportunityScore}/40
         </h3>
         {prospect.scoreReasons?.websiteOpportunity?.map((reason, index) => (
           <div className="reason" key={`${reason.signal}-${index}`}>
@@ -267,10 +269,11 @@ function WebsiteAnalysis({ prospect }) {
 export default async function Detail({ params }) {
   await connectDb();
   const { id } = await params;
-  const [prospect, events, drafts] = await Promise.all([
+  const [prospect, events, drafts, evaluation] = await Promise.all([
     Prospect.findById(id).populate("campaignId").lean(),
     Event.find({ prospectId: id }).sort({ createdAt: -1 }).lean(),
     OutreachDraft.find({ prospectId: id }).sort({ createdAt: -1 }).lean(),
+    CalibrationEvaluation.findOne({ prospectId: id }).lean(),
   ]);
   if (!prospect) notFound();
   const ai = prospect.aiAnalysis;
@@ -336,28 +339,30 @@ export default async function Detail({ params }) {
           <span className="badge">{prospect.status}</span>
         </section>
         <section className="card stack">
-          <h2>
-            Score{" "}
-            <span className="score">{prospect.totalOpportunityScore}/100</span>
-          </h2>
+          <div className="qualification-result">
+            <small>Final classification</small>
+            <strong>{prospect.finalClassification?.replaceAll("_", " ") || "NOT YET SCORED"}</strong>
+          </div>
+          <h2>Lead Priority <span className="score">{prospect.leadPriority ?? prospect.totalOpportunityScore}/100</span></h2>
           <Reasons
-            title="Business Quality"
-            score={prospect.businessQualityScore}
+            title="Business Fit"
+            score={prospect.businessFitScore ?? prospect.businessQualityScore}
             max={30}
-            reasons={prospect.scoreReasons?.businessQuality}
+            reasons={prospect.qualificationScoreReasons?.businessFit || prospect.scoreReasons?.businessQuality}
           />
           <Reasons
-            title="Website Opportunity"
-            score={prospect.websiteOpportunityScore}
+            title="Problem Severity"
+            score={prospect.problemSeverityScore ?? prospect.websiteOpportunityScore}
             max={40}
-            reasons={prospect.scoreReasons?.websiteOpportunity}
+            reasons={prospect.qualificationScoreReasons?.problemSeverity || prospect.scoreReasons?.websiteOpportunity}
           />
           <Reasons
-            title="Buying Signals"
-            score={prospect.buyingSignalScore}
+            title="Sales Feasibility"
+            score={prospect.salesFeasibilityScore ?? prospect.buyingSignalScore}
             max={30}
-            reasons={prospect.scoreReasons?.buyingSignals}
+            reasons={prospect.qualificationScoreReasons?.salesFeasibility || prospect.scoreReasons?.buyingSignals}
           />
+          {prospect.qualificationReasons?.map((reason) => <small className="muted" key={reason}>{reason}</small>)}
         </section>
       </div>
       <WebsiteAnalysis prospect={prospect} />
@@ -487,6 +492,7 @@ export default async function Detail({ params }) {
         ))}
         <ContactForm prospectId={id} />
       </section>
+      <CalibrationForm prospectId={id} evaluation={evaluation ? serialize(evaluation) : null} />
       <h2>Outreach drafts</h2>
       <div className="grid">
         {drafts.map((draft) => (

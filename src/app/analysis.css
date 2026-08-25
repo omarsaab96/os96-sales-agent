@@ -71,3 +71,4 @@
   color: #6d28d9;
 }
 .availability-evidence{padding:12px;border:1px solid var(--line);border-radius:8px;background:#f8fafc}.availability-evidence h3{margin:0}.availability-evidence small{display:block}
+.qualification-result{display:grid;gap:3px;padding:14px;border-radius:8px;background:#ecfdf3;border-left:6px solid var(--good)}.qualification-result small{text-transform:uppercase;letter-spacing:.06em;font-weight:700}.qualification-result strong{font-size:1.15rem}

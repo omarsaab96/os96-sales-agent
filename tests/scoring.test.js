@@ -29,12 +29,8 @@ test("scores verified signals within 30/40/30 caps", () => {
   assert.ok(score.businessQualityScore <= 30);
   assert.ok(score.websiteOpportunityScore <= 40);
   assert.ok(score.buyingSignalScore <= 30);
-  assert.equal(
-    score.totalOpportunityScore,
-    score.businessQualityScore +
-      score.websiteOpportunityScore +
-      score.buyingSignalScore,
-  );
+  assert.equal(score.totalOpportunityScore, score.leadPriority);
+  assert.notEqual(score.leadPriority, score.businessFitScore + score.problemSeverityScore + score.salesFeasibilityScore);
   assert.ok(score.websiteOpportunityScore > 20);
 });
 test("unknown signals do not receive points", () => {

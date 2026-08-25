@@ -44,6 +44,10 @@ Visual quality scores describe the site honestly. A deterministic commercial gat
 
 A single server-side fetch failure is not sales evidence. Research retries a finite set of protocol and hostname variants and uses browser navigation as an independent check. Only confirmed downtime, DNS failure, or SSL failure receives major opportunity points; bot blocks and ambiguous failures are retained for human review without being presented as customer-facing downtime.
 
+## D012: Qualification is gated by problem severity
+
+Business Fit, Problem Severity, and Sales Feasibility remain independently explainable. Lead Priority is weighted rather than summed, and its maximum is capped by the Problem Severity classification gate. Existing score fields remain populated as compatibility aliases during V1 migration. Human calibration evaluations are stored separately and never alter prompts or scoring automatically.
+
 ## Deferred
 
 Authentication, multi-tenancy, billing, automated sending, authenticated scraping, headless visual audits, Redis queues, and third-party contact enrichment are outside V1.

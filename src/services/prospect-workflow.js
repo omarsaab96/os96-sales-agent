@@ -164,13 +164,10 @@ export async function researchAndScore(prospectId, options = {}) {
   const score = scoreProspect(prospect.toObject());
   Object.assign(prospect, score);
   prospect.lastResearchedAt = new Date();
-  const redesignSalesOpportunity = [
-    "STRONG_REDESIGN_OPPORTUNITY",
-    "POSSIBLE_REDESIGN_OPPORTUNITY",
-  ].includes(score.websiteSalesClassification);
+  const redesignSalesOpportunity = ["STRONG_OPPORTUNITY", "POSSIBLE_OPPORTUNITY"].includes(score.finalClassification);
   prospect.status = ACTIVE_LIFECYCLE.includes(originalStatus)
     ? originalStatus
-    : score.totalOpportunityScore >=
+    : score.leadPriority >=
           prospect.campaignId.qualificationThreshold && redesignSalesOpportunity
       ? "QUALIFIED"
       : "SCORED";
@@ -185,6 +182,8 @@ export async function researchAndScore(prospectId, options = {}) {
   recordStage("result_persisted", {
     prospectId: String(prospect._id),
     websiteOpportunityScore: prospect.websiteOpportunityScore,
+    finalClassification: prospect.finalClassification,
+    leadPriority: prospect.leadPriority,
   });
   prospect.markModified("websiteResearch");
   prospect.markModified("visualAnalysis");
@@ -213,7 +212,7 @@ export async function researchAndScore(prospectId, options = {}) {
     prospectId,
     campaignId: prospect.campaignId._id,
     type: "prospect.scored",
-    metadata: { total: score.totalOpportunityScore },
+    metadata: { leadPriority: score.leadPriority, classification: score.finalClassification },
   });
   if (prospect.status === "QUALIFIED")
     await recordEvent({
