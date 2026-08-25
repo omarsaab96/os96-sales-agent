@@ -27,7 +27,7 @@ async function inspectPage(page, viewport) {
 }
 
 export async function renderWebsite(url, { storageKey, browserFactory, publicBase = "/research-screenshots", timeoutMs = 15000 } = {}) {
-  const result = { rendered: false, screenshots: {}, desktop: null, mobile: null, consoleErrors: [], pageErrors: [], largeAssets: [] };
+  const result = { rendered: false, screenshots: {}, desktop: null, mobile: null, consoleErrors: [], pageErrors: [], largeAssets: [], navigationAttempts: [] };
   let browser;
   try {
     if (!browserFactory) { process.env.PLAYWRIGHT_BROWSERS_PATH ||= path.join(process.cwd(), ".playwright-browsers"); const { chromium } = await import("playwright"); browserFactory = () => chromium.launch({ headless: true }); }
@@ -35,7 +35,9 @@ export async function renderWebsite(url, { storageKey, browserFactory, publicBas
     for (const [name, viewport] of Object.entries(VIEWPORTS)) {
       const context = await browser.newContext({ viewport: { width: viewport.width, height: viewport.height }, isMobile: viewport.isMobile || false, deviceScaleFactor: 1 }); const page = await context.newPage();
       page.on("console", (message) => { if (message.type() === "error" && result.consoleErrors.length < 20) result.consoleErrors.push(message.text().slice(0,500)); }); page.on("pageerror", (error) => { if (result.pageErrors.length < 20) result.pageErrors.push(error.message.slice(0,500)); });
-      await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs }); await page.waitForTimeout(800);
+      const navigationResponse = await page.goto(url, { waitUntil: "domcontentloaded", timeout: timeoutMs });
+      result.navigationAttempts.push({ viewport: name, requestedUrl: url, finalUrl: page.url(), status: navigationResponse?.status() || null });
+      await page.waitForTimeout(800);
       const evidence = await inspectPage(page, viewport); const assets = await page.evaluate(() => performance.getEntriesByType("resource").filter((x) => x.transferSize > 1_000_000).map((x) => ({ url:x.name,bytes:x.transferSize,type:x.initiatorType })).slice(0,20)); result.largeAssets.push(...assets);
       const fullPage = evidence.documentHeight <= (name === "desktop" ? 3000 : 2400); const filename = `${name}.png`, filePath = path.join(directory, filename); await page.screenshot({ path: filePath, fullPage, ...(fullPage ? {} : { clip: { x:0,y:0,width:viewport.width,height:Math.min(evidence.documentHeight,name === "desktop" ? 2200 : 1800) } }) });
       result[name] = evidence; result.screenshots[name] = { path: `${publicBase}/${safeKey(storageKey)}/${filename}`, width: viewport.width, height: fullPage ? evidence.documentHeight : Math.min(evidence.documentHeight, name === "desktop" ? 2200 : 1800), fullPage, capturedAt: new Date().toISOString() }; await context.close();

@@ -140,3 +140,22 @@ test("visual commercial problems add traceable points only when commercially jus
     [],
   );
 });
+
+test("major unavailable-site points require a verified customer-facing failure", () => {
+  const base = { website: "https://site.test", websiteResearch: { accessible: false } };
+  const botBlocked = scoreWebsiteOpportunity({
+    ...base,
+    websiteResearch: { ...base.websiteResearch, availability: { classification: "BOT_BLOCKED", evidence: ["HTTP returned 403"] } },
+  });
+  const temporary = scoreWebsiteOpportunity({
+    ...base,
+    websiteResearch: { ...base.websiteResearch, availability: { classification: "TEMPORARY_FAILURE", evidence: ["One connection reset"] } },
+  });
+  const confirmed = scoreWebsiteOpportunity({
+    ...base,
+    websiteResearch: { ...base.websiteResearch, availability: { classification: "CONFIRMED_DOWN", evidence: ["Repeated HTTP 503 and browser failure"] } },
+  });
+  assert.equal(botBlocked.length, 0);
+  assert.equal(temporary[0].points, 3);
+  assert.equal(confirmed[0].points, 34);
+});

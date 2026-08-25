@@ -65,8 +65,16 @@ export function qualifyCommercialRedesign(input) {
   return analysis;
 }
 export function classifyWebsiteSalesOpportunity(prospect, websiteScore) {
-  if (!prospect.website || prospect.websiteResearch?.accessible === false)
+  if (!prospect.website)
     return "STRONG_REDESIGN_OPPORTUNITY";
+  if (
+    ["CONFIRMED_DOWN", "DNS_FAILURE", "SSL_FAILURE"].includes(
+      prospect.websiteResearch?.availability?.classification,
+    )
+  )
+    return "STRONG_REDESIGN_OPPORTUNITY";
+  if (prospect.websiteResearch?.accessible === false)
+    return websiteScore > 0 ? "OPTIMIZATION_ONLY" : "DO_NOT_PITCH_WEBSITE";
   if (prospect.visualAnalysis?.salesClassification)
     return prospect.visualAnalysis.salesClassification;
   if (websiteScore >= 28) return "STRONG_REDESIGN_OPPORTUNITY";

@@ -40,6 +40,10 @@ Deterministic research and scoring are persisted even when the visual provider f
 
 Visual quality scores describe the site honestly. A deterministic commercial gate separately decides whether the evidence is strong enough to justify cold-selling a USD 1,500–3,500 redesign. Strong sites with only minor issues are classified as optimization-only or do-not-pitch, and cannot automatically enter QUALIFIED even when non-website signals lift their total score above the campaign threshold.
 
+## D011: Website unavailability requires corroboration
+
+A single server-side fetch failure is not sales evidence. Research retries a finite set of protocol and hostname variants and uses browser navigation as an independent check. Only confirmed downtime, DNS failure, or SSL failure receives major opportunity points; bot blocks and ambiguous failures are retained for human review without being presented as customer-facing downtime.
+
 ## Deferred
 
 Authentication, multi-tenancy, billing, automated sending, authenticated scraping, headless visual audits, Redis queues, and third-party contact enrichment are outside V1.

@@ -79,6 +79,20 @@ function WebsiteAnalysis({ prospect }) {
       {rendered.error && (
         <div className="notice error">Rendering failed: {rendered.error}</div>
       )}
+      <div className="stack availability-evidence">
+        <div className="header compact">
+          <h3>Website availability</h3>
+          <strong>{research.availability?.classification || "UNKNOWN"}</strong>
+        </div>
+        {research.availability?.evidence?.map((item, index) => (
+          <small className="muted" key={`${item}-${index}`}>
+            {item}
+          </small>
+        ))}
+        {!research.availability?.evidence?.length && (
+          <small className="muted">No multi-attempt availability evidence recorded.</small>
+        )}
+      </div>
       <div className="screenshot-grid">
         <Screenshot title="Desktop" shot={rendered.screenshots?.desktop} />
         <Screenshot title="Mobile" shot={rendered.screenshots?.mobile} />

@@ -40,16 +40,36 @@ export function scoreWebsiteOpportunity(prospect) {
     );
     return reasons;
   }
-  if (r.accessible === false) {
+  const availability = r.availability?.classification;
+  if (["CONFIRMED_DOWN", "DNS_FAILURE", "SSL_FAILURE"].includes(availability)) {
     add(
       reasons,
       true,
       34,
-      "Website unavailable",
-      r.error || `HTTP ${r.httpStatus || "failure"}`,
+      availability === "SSL_FAILURE"
+        ? "Website SSL failure"
+        : availability === "DNS_FAILURE"
+          ? "Website domain failure"
+          : "Website confirmed unavailable",
+      r.availability.evidence?.join(" ") || r.error,
     );
     return reasons;
   }
+  add(
+    reasons,
+    availability === "TIMEOUT",
+    6,
+    "Website repeatedly timed out",
+    r.availability?.evidence?.join(" "),
+  );
+  add(
+    reasons,
+    availability === "TEMPORARY_FAILURE",
+    3,
+    "Website availability needs review",
+    r.availability?.evidence?.join(" "),
+  );
+  if (r.accessible === false) return reasons;
   add(
     reasons,
     r.accessible && !r.hasViewport,
