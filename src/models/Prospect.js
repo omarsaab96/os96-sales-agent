@@ -20,4 +20,5 @@ const schema = new mongoose.Schema({
 }, { timestamps: true });
 schema.index({ campaignId: 1, googlePlaceId: 1 }, { unique: true, sparse: true });
 schema.index({ campaignId: 1, domain: 1 }, { unique: true, sparse: true });
+if (mongoose.models.Prospect && !mongoose.models.Prospect.schema.path("visualAnalysis")) mongoose.deleteModel("Prospect");
 export default mongoose.models.Prospect || mongoose.model("Prospect", schema);

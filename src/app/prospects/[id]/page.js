@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { connectDb } from "@/lib/db";
 import { formatMoney,serialize } from "@/lib/utils";
 import Prospect from "@/models/Prospect";
+import "@/models/Campaign";
 import Event from "@/models/Event";
 import OutreachDraft from "@/models/OutreachDraft";
 import ActionButton from "@/components/ActionButton";

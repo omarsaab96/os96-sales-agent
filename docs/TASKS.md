@@ -9,6 +9,7 @@
 - [x] Show screenshots, analysis, confidence, and point reasons in prospect detail
 - [x] Support re-analysis while preserving lifecycle and activity history
 - [x] Mock browser/vision dependencies in automated tests
+- [x] Propagate visual stage failures through prospect, job, server logs, API, and UI
 
 ## Milestone 1: Foundation
 

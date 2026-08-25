@@ -61,6 +61,8 @@ In Google Cloud, enable Places API (New), create an API key, restrict it to that
 
 Create a project API key and set `OPENAI_API_KEY`. The service uses the Responses API with a strict JSON schema. It receives collected evidence only and is told never to invent observations. Set `OPENAI_MODEL` to a structured-output-capable model available to your project. Automated tests mock/validate boundaries and make no paid calls.
 
+Visual research records a structured stage trace in the prospect research and job debug metadata. A failed request is not treated as successful: the Jobs page and prospect Website Analysis section show the sanitized provider reason. HTTP 429 `credit_balance_exhausted` means the API project has no available credits; add billing credit in the OpenAI platform before retrying.
+
 ## Commands
 
 ```bash

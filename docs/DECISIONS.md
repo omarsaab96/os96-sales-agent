@@ -32,6 +32,10 @@ Draft approval changes workflow state but does not send anything. Marking a pros
 
 Playwright records reproducible DOM/layout signals and bounded screenshots, but does not claim to judge aesthetics. A separate vision analysis uses both desktop and mobile evidence, returns a strict validated schema, and can explicitly reject website redesign as the wrong offer. Accessible-site deterministic points are capped so visual claims cannot be implied from technical completeness alone.
 
+## D009: Visual analysis failures fail the research job
+
+Deterministic research and scoring are persisted even when the visual provider fails, but the overall research job is marked failed. Sanitized stage diagnostics are stored on both the prospect and job, logged server-side, and displayed in the prospect UI. Missing credentials, screenshots, quota, invalid output, and schema failures must never appear as a successful or silently skipped analysis.
+
 ## Deferred
 
 Authentication, multi-tenancy, billing, automated sending, authenticated scraping, headless visual audits, Redis queues, and third-party contact enrichment are outside V1.
