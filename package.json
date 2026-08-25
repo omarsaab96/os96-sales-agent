@@ -13,7 +13,7 @@
     "start": "node_modules/node/bin/node node_modules/next/dist/bin/next start",
     "lint": "node_modules/node/bin/node node_modules/eslint/bin/eslint.js .",
     "test": "node_modules/node/bin/node --test",
-    "seed": "node_modules/node/bin/node scripts/seed.js"
+    "seed": "node --env-file=.env.local scripts/seed.js"
   },
   "repository": {
     "type": "git",
